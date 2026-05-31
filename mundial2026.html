@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundial 2026 — Calendario & Resultados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #1a1a24;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --gold: #e8c96d;
+  --gold2: #f5dfa0;
+  --red: #e84040;
+  --green: #3ecf8e;
+  --blue: #4fa3e8;
+  --text: #f0f0f5;
+  --muted: rgba(240,240,245,0.45);
+  --muted2: rgba(240,240,245,0.25);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BACKGROUND TEXTURE */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(232,201,109,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 80% 90%, rgba(79,163,232,0.04) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+.container { max-width: 900px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+/* HEADER */
+header {
+  padding: 48px 0 32px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.header-eyebrow {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(52px, 10vw, 88px);
+  line-height: 0.95;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+header h1 span { color: var(--gold); }
+.header-sub {
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 300;
+}
+.header-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+.meta-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meta-chip strong { color: var(--text); font-weight: 500; }
+
+/* FILTERS */
+.filters-wrap {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  align-items: center;
+}
+.filter-label { font-size: 12px; color: var(--muted2); margin-right: 4px; font-weight: 300; }
+.filter-btn {
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all .18s;
+  white-space: nowrap;
+}
+.filter-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+.filter-btn.active { background: var(--gold); color: #0a0a0f; border-color: var(--gold); font-weight: 600; }
+.filter-btn.esp.active { background: #c60b1e; color: #fff; border-color: #c60b1e; }
+.filter-btn.arg.active { background: #74acdf; color: #0a0a0f; border-color: #74acdf; font-weight: 600; }
+
+/* TABS (grupos/tabla) */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+.tab {
+  padding: 10px 18px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all .15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 500; }
+
+/* PHASE HEADER */
+.phase-header {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 32px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.phase-header span { color: var(--gold); font-size: 14px; letter-spacing: 0.04em; }
+
+/* DAY GROUP */
+.day-group { margin-bottom: 8px; }
+.day-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 6px 0;
+  margin-top: 14px;
+  margin-bottom: 4px;
+}
+
+/* MATCH CARD */
+.match {
+  display: grid;
+  grid-template-columns: 1fr 110px 1fr;
+  align-items: center;
+  gap: 0;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 5px;
+  transition: border-color .15s, background .15s;
+  position: relative;
+  overflow: hidden;
+}
+.match:hover { border-color: var(--border2); background: var(--surface2); }
+.match.esp {
+  border-left: 3px solid #c60b1e;
+}
+.match.esp::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(198,11,30,0.06) 0%, transparent 40%);
+  pointer-events: none;
+}
+.match.arg {
+  border-left: 3px solid #74acdf;
+}
+.match.arg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(116,172,223,0.07) 0%, transparent 40%);
+  pointer-events: none;
+}
+.match.finished { opacity: 0.75; }
+.match.live {
+  border-color: var(--green);
+  animation: livePulse 2s infinite;
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(62,207,142,0); }
+  50% { box-shadow: 0 0 12px 2px rgba(62,207,142,0.15); }
+}
+
+.team-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.team-side.right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.team-flag { font-size: 22px; line-height: 1; flex-shrink: 0; }
+.team-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.2;
+}
+.team-name.small { font-size: 12px; color: var(--muted); }
+
+.match-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.match-score {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  line-height: 1;
+}
+.match-score.pending { color: var(--muted2); font-size: 16px; letter-spacing: 0.03em; }
+.match-hora { font-size: 11px; color: var(--muted); }
+.match-grupo { font-size: 10px; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; }
+.live-badge {
+  font-size: 9px;
+  background: var(--green);
+  color: #0a0a0f;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* GROUP TABLE */
+.group-section { margin-bottom: 28px; }
+.group-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.group-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.group-table thead tr {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.group-table th {
+  padding: 8px 10px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted2);
+  text-align: center;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.group-table th.left { text-align: left; }
+.group-table td {
+  padding: 9px 10px;
+  font-size: 13px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.group-table td.left { text-align: left; }
+.group-table tr:last-child td { border-bottom: none; }
+.group-table tr:hover td { background: var(--surface2); }
+.group-table tr.qualified td { background: rgba(62,207,142,0.04); }
+.group-table tr.playoff td { background: rgba(232,201,109,0.04); }
+.team-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+.pts-cell {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 17px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.form-cell { display: flex; gap: 3px; justify-content: center; }
+.form-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  font-size: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+.form-dot.W { background: var(--green); color: #0a0a0f; }
+.form-dot.D { background: var(--gold); color: #0a0a0f; }
+.form-dot.L { background: var(--red); color: #fff; }
+
+/* LEGEND */
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 2px;
+}
+
+/* EMPTY */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted2);
+  font-size: 14px;
+}
+
+/* FOOTER */
+footer {
+  margin-top: 56px;
+  padding: 24px 0 40px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted2);
+}
+footer a { color: var(--muted); text-decoration: none; }
+
+/* UPDATE BTN */
+.update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all .18s;
+  margin-bottom: 24px;
+}
+.update-btn:hover { background: var(--surface2); color: var(--text); }
+.update-btn.loading { opacity: 0.5; pointer-events: none; }
+.spinner {
+  width: 13px; height: 13px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.last-update { font-size: 11px; color: var(--muted2); margin-left: 8px; }
+
+/* SECTION NAV */
+.section-nav {
+  display: flex;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.section-nav button {
+  flex: 1;
+  padding: 11px 8px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .15s;
+  border-right: 1px solid var(--border);
+  font-weight: 400;
+}
+.section-nav button:last-child { border-right: none; }
+.section-nav button:hover { background: var(--surface2); color: var(--text); }
+.section-nav button.active { background: var(--surface2); color: var(--gold); font-weight: 500; }
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+  .match { grid-template-columns: 1fr 80px 1fr; padding: 10px 12px; }
+  .team-name { font-size: 12px; }
+  .team-flag { font-size: 18px; }
+  .match-score { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">Copa del Mundo FIFA</div>
+    <h1>MUNDIAL<br><span>2026</span></h1>
+    <p class="header-sub">Estados Unidos · Canadá · México &nbsp;·&nbsp; 11 Jun – 19 Jul</p>
+    <div class="header-meta">
+      <div class="meta-chip">🏟️ <strong>16</strong> sedes</div>
+      <div class="meta-chip">⚽ <strong>104</strong> partidos</div>
+      <div class="meta-chip">🌍 <strong>48</strong> selecciones</div>
+    </div>
+  </header>
+
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+    <button class="update-btn" id="updateBtn" onclick="fetchResults()">
+      <span class="spinner" id="spinner" style="display:none"></span>
+      <span id="updateBtnText">↻ Actualizar resultados</span>
+    </button>
+    <span class="last-update" id="lastUpdate"></span>
+  </div>
+
+  <div class="section-nav">
+    <button class="active" onclick="setSection('partidos')">📅 Partidos</button>
+    <button onclick="setSection('grupos')">📊 Tabla de grupos</button>
+  </div>
+
+  <!-- SECTION: PARTIDOS -->
+  <div id="section-partidos">
+    <div class="filters-wrap">
+      <span class="filter-label">Filtrar:</span>
+      <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+      <button class="filter-btn arg" onclick="setFilter('arg',this)">🇦🇷 Argentina</button>
+      <button class="filter-btn esp" onclick="setFilter('esp',this)">🇪🇸 España</button>
+      <button class="filter-btn" onclick="setFilter('grupos',this)">Fase grupos</button>
+      <button class="filter-btn" onclick="setFilter('eliminatoria',this)">Eliminatoria</button>
+    </div>
+    <div id="calendar"></div>
+  </div>
+
+  <!-- SECTION: GRUPOS -->
+  <div id="section-grupos" style="display:none">
+    <div id="groupTables"></div>
+  </div>
+
+  <footer>
+    Mundial 2026 &nbsp;·&nbsp; Horarios en hora de España peninsular (CEST)
+    &nbsp;·&nbsp; <a href="#" onclick="downloadPage()">⬇ Descargar HTML</a>
+  </footer>
+</div>
+
+<script>
+// ====== FLAGS ======
+const FLAGS = {
+  'México':'🇲🇽','Sudáfrica':'🇿🇦','Corea del Sur':'🇰🇷','Rep. Checa':'🇨🇿',
+  'Canadá':'🇨🇦','Bosnia':'🇧🇦','Qatar':'🇶🇦','Suiza':'🇨🇭',
+  'EE.UU.':'🇺🇸','Paraguay':'🇵🇾','Australia':'🇦🇺','Turquía':'🇹🇷',
+  'Alemania':'🇩🇪','Curazao':'🇨🇼','Costa de Marfil':'🇨🇮','C. Marfil':'🇨🇮',
+  'Ecuador':'🇪🇨','Brasil':'🇧🇷','Marruecos':'🇲🇦','Haití':'🇭🇹',
+  'Escocia':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','Países Bajos':'🇳🇱','Japón':'🇯🇵','Suecia':'🇸🇪',
+  'Túnez':'🇹🇳','Bélgica':'🇧🇪','Egipto':'🇪🇬','Irán':'🇮🇷',
+  'Nueva Zelanda':'🇳🇿','España':'🇪🇸','Arabia Saudí':'🇸🇦','Uruguay':'🇺🇾',
+  'Cabo Verde':'🇨🇻','Francia':'🇫🇷','Senegal':'🇸🇳','Irak':'🇮🇶',
+  'Noruega':'🇳🇴','Argentina':'🇦🇷','Argelia':'🇩🇿','Austria':'🇦🇹',
+  'Jordania':'🇯🇴','Portugal':'🇵🇹','RD Congo':'🇨🇩','Colombia':'🇨🇴',
+  'Uzbekistán':'🇺🇿','Inglaterra':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','Croacia':'🇭🇷','Ghana':'🇬🇭','Panamá':'🇵🇦'
+};
+function flag(name){ return FLAGS[name] || '🏳️'; }
+
+// ====== DATA ======
+const PARTIDOS = [
+  // GRUPO A
+  {id:1,fase:'grupos',grupo:'A',jornada:1,fecha:'Jue 11 Jun',fechaISO:'2026-06-11',hora:'21:00',local:'México',visitante:'Sudáfrica',scoreL:null,scoreV:null,sede:'Azteca, CDMX'},
+  {id:2,fase:'grupos',grupo:'A',jornada:1,fecha:'Vie 12 Jun',fechaISO:'2026-06-12',hora:'04:00',local:'Corea del Sur',visitante:'Rep. Checa',scoreL:null,scoreV:null,sede:'Akron, Zapopan'},
+  {id:3,fase:'grupos',grupo:'A',jornada:2,fecha:'Mié 18 Jun',fechaISO:'2026-06-18',hora:'18:00',local:'Rep. Checa',visitante:'Sudáfrica',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  {id:4,fase:'grupos',grupo:'A',jornada:2,fecha:'Jue 19 Jun',fechaISO:'2026-06-19',hora:'03:00',local:'México',visitante:'Corea del Sur',scoreL:null,scoreV:null,sede:'Akron, Zapopan'},
+  {id:5,fase:'grupos',grupo:'A',jornada:3,fecha:'Jue 25 Jun',fechaISO:'2026-06-25',hora:'03:00',local:'Rep. Checa',visitante:'México',scoreL:null,scoreV:null,sede:'Azteca, CDMX'},
+  {id:6,fase:'grupos',grupo:'A',jornada:3,fecha:'Jue 25 Jun',fechaISO:'2026-06-25',hora:'03:00',local:'Sudáfrica',visitante:'Corea del Sur',scoreL:null,scoreV:null,sede:'BBVA, Guadalupe'},
+  // GRUPO B
+  {id:7,fase:'grupos',grupo:'B',jornada:1,fecha:'Vie 12 Jun',fechaISO:'2026-06-12',hora:'21:00',local:'Canadá',visitante:'Bosnia',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  {id:8,fase:'grupos',grupo:'B',jornada:1,fecha:'Sáb 13 Jun',fechaISO:'2026-06-13',hora:'21:00',local:'Qatar',visitante:'Suiza',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  {id:9,fase:'grupos',grupo:'B',jornada:2,fecha:'Mié 18 Jun',fechaISO:'2026-06-18',hora:'21:00',local:'Suiza',visitante:'Bosnia',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:10,fase:'grupos',grupo:'B',jornada:2,fecha:'Jue 19 Jun',fechaISO:'2026-06-19',hora:'00:00',local:'Canadá',visitante:'Qatar',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:11,fase:'grupos',grupo:'B',jornada:3,fecha:'Mié 24 Jun',fechaISO:'2026-06-24',hora:'21:00',local:'Suiza',visitante:'Canadá',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:12,fase:'grupos',grupo:'B',jornada:3,fecha:'Mié 24 Jun',fechaISO:'2026-06-24',hora:'21:00',local:'Bosnia',visitante:'Qatar',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  // GRUPO C
+  {id:13,fase:'grupos',grupo:'C',jornada:1,fecha:'Dom 14 Jun',fechaISO:'2026-06-14',hora:'00:00',local:'Brasil',visitante:'Marruecos',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:14,fase:'grupos',grupo:'C',jornada:1,fecha:'Dom 14 Jun',fechaISO:'2026-06-14',hora:'03:00',local:'Haití',visitante:'Escocia',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:15,fase:'grupos',grupo:'C',jornada:2,fecha:'Vie 20 Jun',fechaISO:'2026-06-20',hora:'00:00',local:'Brasil',visitante:'Haití',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:16,fase:'grupos',grupo:'C',jornada:2,fecha:'Vie 20 Jun',fechaISO:'2026-06-20',hora:'03:00',local:'Escocia',visitante:'Marruecos',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  {id:17,fase:'grupos',grupo:'C',jornada:3,fecha:'Jue 25 Jun',fechaISO:'2026-06-25',hora:'00:00',local:'Escocia',visitante:'Brasil',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:18,fase:'grupos',grupo:'C',jornada:3,fecha:'Jue 25 Jun',fechaISO:'2026-06-25',hora:'00:00',local:'Marruecos',visitante:'Haití',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  // GRUPO D
+  {id:19,fase:'grupos',grupo:'D',jornada:1,fecha:'Vie 12 Jun',fechaISO:'2026-06-12',hora:'03:00',local:'EE.UU.',visitante:'Paraguay',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:20,fase:'grupos',grupo:'D',jornada:1,fecha:'Sáb 13 Jun',fechaISO:'2026-06-13',hora:'06:00',local:'Australia',visitante:'Turquía',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:21,fase:'grupos',grupo:'D',jornada:2,fecha:'Jue 19 Jun',fechaISO:'2026-06-19',hora:'21:00',local:'EE.UU.',visitante:'Australia',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  {id:22,fase:'grupos',grupo:'D',jornada:2,fecha:'Jue 19 Jun',fechaISO:'2026-06-19',hora:'06:00',local:'Turquía',visitante:'Paraguay',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  {id:23,fase:'grupos',grupo:'D',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'04:00',local:'Turquía',visitante:'EE.UU.',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:24,fase:'grupos',grupo:'D',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'04:00',local:'Paraguay',visitante:'Australia',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  // GRUPO E
+  {id:25,fase:'grupos',grupo:'E',jornada:1,fecha:'Sáb 14 Jun',fechaISO:'2026-06-14',hora:'19:00',local:'Alemania',visitante:'Curazao',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:26,fase:'grupos',grupo:'E',jornada:1,fecha:'Dom 15 Jun',fechaISO:'2026-06-15',hora:'01:00',local:'C. Marfil',visitante:'Ecuador',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  {id:27,fase:'grupos',grupo:'E',jornada:2,fecha:'Sáb 21 Jun',fechaISO:'2026-06-21',hora:'00:00',local:'Alemania',visitante:'C. Marfil',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  {id:28,fase:'grupos',grupo:'E',jornada:2,fecha:'Sáb 21 Jun',fechaISO:'2026-06-21',hora:'02:00',local:'Ecuador',visitante:'Curazao',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City'},
+  {id:29,fase:'grupos',grupo:'E',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'00:00',local:'Ecuador',visitante:'Alemania',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:30,fase:'grupos',grupo:'E',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'00:00',local:'Curazao',visitante:'C. Marfil',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  // GRUPO F
+  {id:31,fase:'grupos',grupo:'F',jornada:1,fecha:'Dom 15 Jun',fechaISO:'2026-06-15',hora:'00:00',local:'Países Bajos',visitante:'Japón',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  {id:32,fase:'grupos',grupo:'F',jornada:1,fecha:'Dom 15 Jun',fechaISO:'2026-06-15',hora:'04:00',local:'Suecia',visitante:'Túnez',scoreL:null,scoreV:null,sede:'BBVA, Guadalupe'},
+  {id:33,fase:'grupos',grupo:'F',jornada:2,fecha:'Vie 20 Jun',fechaISO:'2026-06-20',hora:'19:00',local:'Países Bajos',visitante:'Suecia',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:34,fase:'grupos',grupo:'F',jornada:2,fecha:'Vie 20 Jun',fechaISO:'2026-06-20',hora:'06:00',local:'Túnez',visitante:'Japón',scoreL:null,scoreV:null,sede:'BBVA, Guadalupe'},
+  {id:35,fase:'grupos',grupo:'F',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'01:00',local:'Túnez',visitante:'Países Bajos',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City'},
+  {id:36,fase:'grupos',grupo:'F',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'01:00',local:'Japón',visitante:'Suecia',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  // GRUPO G
+  {id:37,fase:'grupos',grupo:'G',jornada:1,fecha:'Dom 15 Jun',fechaISO:'2026-06-15',hora:'21:00',local:'Bélgica',visitante:'Egipto',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  {id:38,fase:'grupos',grupo:'G',jornada:1,fecha:'Lun 16 Jun',fechaISO:'2026-06-16',hora:'03:00',local:'Irán',visitante:'Nueva Zelanda',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:39,fase:'grupos',grupo:'G',jornada:2,fecha:'Dom 22 Jun',fechaISO:'2026-06-22',hora:'01:00',local:'Bélgica',visitante:'Irán',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:40,fase:'grupos',grupo:'G',jornada:2,fecha:'Dom 22 Jun',fechaISO:'2026-06-22',hora:'03:00',local:'Nueva Zelanda',visitante:'Egipto',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:41,fase:'grupos',grupo:'G',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'05:00',local:'Nueva Zelanda',visitante:'Bélgica',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  {id:42,fase:'grupos',grupo:'G',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'05:00',local:'Egipto',visitante:'Irán',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  // GRUPO H — ESPAÑA
+  {id:43,fase:'grupos',grupo:'H',jornada:1,fecha:'Dom 15 Jun',fechaISO:'2026-06-15',hora:'18:00',local:'España',visitante:'Cabo Verde',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta',esp:true},
+  {id:44,fase:'grupos',grupo:'H',jornada:1,fecha:'Lun 16 Jun',fechaISO:'2026-06-16',hora:'00:00',local:'Arabia Saudí',visitante:'Uruguay',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:45,fase:'grupos',grupo:'H',jornada:2,fecha:'Sáb 21 Jun',fechaISO:'2026-06-21',hora:'18:00',local:'España',visitante:'Arabia Saudí',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta',esp:true},
+  {id:46,fase:'grupos',grupo:'H',jornada:2,fecha:'Dom 22 Jun',fechaISO:'2026-06-22',hora:'00:00',local:'Uruguay',visitante:'Cabo Verde',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:47,fase:'grupos',grupo:'H',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'02:00',local:'Uruguay',visitante:'España',scoreL:null,scoreV:null,sede:'Akron, Zapopan',esp:true},
+  {id:48,fase:'grupos',grupo:'H',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'02:00',local:'Cabo Verde',visitante:'Arabia Saudí',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  // GRUPO I
+  {id:49,fase:'grupos',grupo:'I',jornada:1,fecha:'Lun 16 Jun',fechaISO:'2026-06-16',hora:'21:00',local:'Francia',visitante:'Senegal',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:50,fase:'grupos',grupo:'I',jornada:1,fecha:'Mar 17 Jun',fechaISO:'2026-06-17',hora:'00:00',local:'Irak',visitante:'Noruega',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:51,fase:'grupos',grupo:'I',jornada:2,fecha:'Lun 23 Jun',fechaISO:'2026-06-23',hora:'23:00',local:'Francia',visitante:'Irak',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  {id:52,fase:'grupos',grupo:'I',jornada:2,fecha:'Mar 23 Jun',fechaISO:'2026-06-23',hora:'02:00',local:'Noruega',visitante:'Senegal',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:53,fase:'grupos',grupo:'I',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'21:00',local:'Noruega',visitante:'Francia',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:54,fase:'grupos',grupo:'I',jornada:3,fecha:'Vie 26 Jun',fechaISO:'2026-06-26',hora:'21:00',local:'Senegal',visitante:'Irak',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  // GRUPO J
+  {id:55,fase:'grupos',grupo:'J',jornada:1,fecha:'Mar 17 Jun',fechaISO:'2026-06-17',hora:'03:00',local:'Argentina',visitante:'Argelia',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City',arg:true},
+  {id:56,fase:'grupos',grupo:'J',jornada:1,fecha:'Mar 17 Jun',fechaISO:'2026-06-17',hora:'06:00',local:'Austria',visitante:'Jordania',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  {id:57,fase:'grupos',grupo:'J',jornada:2,fecha:'Dom 22 Jun',fechaISO:'2026-06-22',hora:'19:00',local:'Argentina',visitante:'Austria',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington",arg:true},
+  {id:58,fase:'grupos',grupo:'J',jornada:2,fecha:'Mar 23 Jun',fechaISO:'2026-06-23',hora:'05:00',local:'Jordania',visitante:'Argelia',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  {id:59,fase:'grupos',grupo:'J',jornada:3,fecha:'Dom 28 Jun',fechaISO:'2026-06-28',hora:'04:00',local:'Jordania',visitante:'Argentina',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City',arg:true},
+  {id:60,fase:'grupos',grupo:'J',jornada:3,fecha:'Dom 28 Jun',fechaISO:'2026-06-28',hora:'04:00',local:'Argelia',visitante:'Austria',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  // GRUPO K
+  {id:61,fase:'grupos',grupo:'K',jornada:1,fecha:'Mar 17 Jun',fechaISO:'2026-06-17',hora:'19:00',local:'Portugal',visitante:'RD Congo',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:62,fase:'grupos',grupo:'K',jornada:1,fecha:'Mié 18 Jun',fechaISO:'2026-06-18',hora:'04:00',local:'Uzbekistán',visitante:'Colombia',scoreL:null,scoreV:null,sede:'Azteca, CDMX'},
+  {id:63,fase:'grupos',grupo:'K',jornada:2,fecha:'Mar 23 Jun',fechaISO:'2026-06-23',hora:'19:00',local:'Portugal',visitante:'Uzbekistán',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:64,fase:'grupos',grupo:'K',jornada:2,fecha:'Mié 24 Jun',fechaISO:'2026-06-24',hora:'04:00',local:'Colombia',visitante:'RD Congo',scoreL:null,scoreV:null,sede:'Akron, Zapopan'},
+  {id:65,fase:'grupos',grupo:'K',jornada:3,fecha:'Dom 28 Jun',fechaISO:'2026-06-28',hora:'01:30',local:'Colombia',visitante:'Portugal',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:66,fase:'grupos',grupo:'K',jornada:3,fecha:'Dom 28 Jun',fechaISO:'2026-06-28',hora:'01:30',local:'RD Congo',visitante:'Uzbekistán',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  // GRUPO L
+  {id:67,fase:'grupos',grupo:'L',jornada:1,fecha:'Mar 17 Jun',fechaISO:'2026-06-17',hora:'22:00',local:'Inglaterra',visitante:'Croacia',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  {id:68,fase:'grupos',grupo:'L',jornada:1,fecha:'Mié 18 Jun',fechaISO:'2026-06-18',hora:'01:00',local:'Ghana',visitante:'Panamá',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  {id:69,fase:'grupos',grupo:'L',jornada:2,fecha:'Mar 23 Jun',fechaISO:'2026-06-23',hora:'22:00',local:'Inglaterra',visitante:'Ghana',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:70,fase:'grupos',grupo:'L',jornada:2,fecha:'Mié 24 Jun',fechaISO:'2026-06-24',hora:'01:00',local:'Panamá',visitante:'Croacia',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  {id:71,fase:'grupos',grupo:'L',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'23:00',local:'Panamá',visitante:'Inglaterra',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:72,fase:'grupos',grupo:'L',jornada:3,fecha:'Sáb 27 Jun',fechaISO:'2026-06-27',hora:'23:00',local:'Croacia',visitante:'Ghana',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  // ELIMINATORIA
+  {id:73,fase:'eliminatoria',grupo:'1/16',fecha:'Dom 28 Jun',fechaISO:'2026-06-28',hora:'21:00',local:'2º Gr. A',visitante:'2º Gr. B',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:74,fase:'eliminatoria',grupo:'1/16',fecha:'Lun 29 Jun',fechaISO:'2026-06-29',hora:'22:30',local:'1º Gr. E',visitante:'3º (A/B/C/D/F)',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:75,fase:'eliminatoria',grupo:'1/16',fecha:'Mar 30 Jun',fechaISO:'2026-06-30',hora:'03:00',local:'1º Gr. F',visitante:'2º Gr. C',scoreL:null,scoreV:null,sede:'BBVA, Guadalupe'},
+  {id:76,fase:'eliminatoria',grupo:'1/16',fecha:'Lun 29 Jun',fechaISO:'2026-06-29',hora:'19:00',local:'1º Gr. C',visitante:'2º Gr. F',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:77,fase:'eliminatoria',grupo:'1/16',fecha:'Mar 30 Jun',fechaISO:'2026-06-30',hora:'23:00',local:'1º Gr. I',visitante:'3º (C/D/F/G/H)',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:78,fase:'eliminatoria',grupo:'1/16',fecha:'Mar 30 Jun',fechaISO:'2026-06-30',hora:'19:00',local:'2º Gr. E',visitante:'2º Gr. I',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  {id:79,fase:'eliminatoria',grupo:'1/16',fecha:'Mié 1 Jul',fechaISO:'2026-07-01',hora:'03:00',local:'1º Gr. A',visitante:'3º (C/E/F/H/I)',scoreL:null,scoreV:null,sede:'Azteca, CDMX'},
+  {id:80,fase:'eliminatoria',grupo:'1/16',fecha:'Mié 1 Jul',fechaISO:'2026-07-01',hora:'18:00',local:'1º Gr. L',visitante:'3º (E/H/I/J/K)',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  {id:81,fase:'eliminatoria',grupo:'1/16',fecha:'Jue 2 Jul',fechaISO:'2026-07-02',hora:'02:00',local:'1º Gr. D',visitante:'3º (B/E/F/I/J)',scoreL:null,scoreV:null,sede:"Levi's, Santa Clara"},
+  {id:82,fase:'eliminatoria',grupo:'1/16',fecha:'Mié 1 Jul',fechaISO:'2026-07-01',hora:'22:00',local:'1º Gr. G',visitante:'3º (A/E/H/I/J)',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  {id:83,fase:'eliminatoria',grupo:'1/16',fecha:'Vie 3 Jul',fechaISO:'2026-07-03',hora:'01:00',local:'2º Gr. K',visitante:'2º Gr. L',scoreL:null,scoreV:null,sede:'BMO Field, Toronto'},
+  {id:84,fase:'eliminatoria',grupo:'1/16',fecha:'Jue 2 Jul',fechaISO:'2026-07-02',hora:'21:00',local:'1º Gr. H 🇪🇸',visitante:'2º Gr. J',scoreL:null,scoreV:null,sede:'SoFi, Inglewood',esp:true},
+  {id:85,fase:'eliminatoria',grupo:'1/16',fecha:'Vie 3 Jul',fechaISO:'2026-07-03',hora:'05:00',local:'1º Gr. B',visitante:'3º (E/F/G/I/J)',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:86,fase:'eliminatoria',grupo:'1/16',fecha:'Vie 3 Jul',fechaISO:'2026-07-03',hora:'00:00',local:'1º Gr. J 🇦🇷',visitante:'2º Gr. H',scoreL:null,scoreV:null,sede:'Hard Rock, Miami',arg:true},
+  {id:87,fase:'eliminatoria',grupo:'1/16',fecha:'Vie 3 Jul',fechaISO:'2026-07-03',hora:'03:30',local:'1º Gr. K',visitante:'3º (D/E/I/J/L)',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City'},
+  {id:88,fase:'eliminatoria',grupo:'1/16',fecha:'Vie 3 Jul',fechaISO:'2026-07-03',hora:'20:00',local:'2º Gr. D',visitante:'2º Gr. G',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  {id:89,fase:'eliminatoria',grupo:'Octavos',fecha:'Sáb 4 Jul',fechaISO:'2026-07-04',hora:'23:00',local:'G. P74',visitante:'G. P77',scoreL:null,scoreV:null,sede:'Lincoln Financial, Filadelfia'},
+  {id:90,fase:'eliminatoria',grupo:'Octavos',fecha:'Sáb 4 Jul',fechaISO:'2026-07-04',hora:'19:00',local:'G. P73',visitante:'G. P75',scoreL:null,scoreV:null,sede:'NRG, Houston'},
+  {id:91,fase:'eliminatoria',grupo:'Octavos',fecha:'Dom 5 Jul',fechaISO:'2026-07-05',hora:'22:00',local:'G. P76',visitante:'G. P78',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+  {id:92,fase:'eliminatoria',grupo:'Octavos',fecha:'Lun 6 Jul',fechaISO:'2026-07-06',hora:'02:00',local:'G. P79',visitante:'G. P80',scoreL:null,scoreV:null,sede:'Azteca, CDMX'},
+  {id:93,fase:'eliminatoria',grupo:'Octavos',fecha:'Lun 6 Jul',fechaISO:'2026-07-06',hora:'21:00',local:'G. P83',visitante:'G. P84 🇪🇸',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington",esp:true},
+  {id:94,fase:'eliminatoria',grupo:'Octavos',fecha:'Mar 7 Jul',fechaISO:'2026-07-07',hora:'01:00',local:'G. P81',visitante:'G. P82',scoreL:null,scoreV:null,sede:'Lumen Field, Seattle'},
+  {id:95,fase:'eliminatoria',grupo:'Octavos',fecha:'Mar 7 Jul',fechaISO:'2026-07-07',hora:'18:00',local:'G. P86',visitante:'G. P88',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  {id:96,fase:'eliminatoria',grupo:'Octavos',fecha:'Mar 7 Jul',fechaISO:'2026-07-07',hora:'22:00',local:'G. P85',visitante:'G. P87',scoreL:null,scoreV:null,sede:'BC Place, Vancouver'},
+  {id:97,fase:'eliminatoria',grupo:'Cuartos',fecha:'Jue 9 Jul',fechaISO:'2026-07-09',hora:'22:00',local:'G. P89',visitante:'G. P90',scoreL:null,scoreV:null,sede:'Gillette, Foxborough'},
+  {id:98,fase:'eliminatoria',grupo:'Cuartos',fecha:'Vie 10 Jul',fechaISO:'2026-07-10',hora:'21:00',local:'G. P93',visitante:'G. P94',scoreL:null,scoreV:null,sede:'SoFi, Inglewood'},
+  {id:99,fase:'eliminatoria',grupo:'Cuartos',fecha:'Sáb 11 Jul',fechaISO:'2026-07-11',hora:'23:00',local:'G. P91',visitante:'G. P92',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:100,fase:'eliminatoria',grupo:'Cuartos',fecha:'Dom 12 Jul',fechaISO:'2026-07-12',hora:'03:00',local:'G. P95',visitante:'G. P96',scoreL:null,scoreV:null,sede:'Arrowhead, Kansas City'},
+  {id:101,fase:'eliminatoria',grupo:'Semifinal',fecha:'Mar 14 Jul',fechaISO:'2026-07-14',hora:'21:00',local:'G. P97',visitante:'G. P98',scoreL:null,scoreV:null,sede:"AT&T Stadium, Arlington"},
+  {id:102,fase:'eliminatoria',grupo:'Semifinal',fecha:'Mié 15 Jul',fechaISO:'2026-07-15',hora:'21:00',local:'G. P99',visitante:'G. P100',scoreL:null,scoreV:null,sede:'Mercedes-Benz, Atlanta'},
+  {id:103,fase:'eliminatoria',grupo:'3er puesto',fecha:'Sáb 18 Jul',fechaISO:'2026-07-18',hora:'23:00',local:'Perdedor P101',visitante:'Perdedor P102',scoreL:null,scoreV:null,sede:'Hard Rock, Miami'},
+  {id:104,fase:'eliminatoria',grupo:'🏆 FINAL',fecha:'Dom 19 Jul',fechaISO:'2026-07-19',hora:'21:00',local:'Ganador P101',visitante:'Ganador P102',scoreL:null,scoreV:null,sede:'MetLife, East Rutherford'},
+];
+
+const GRUPOS = {
+  A: ['México','Corea del Sur','Rep. Checa','Sudáfrica'],
+  B: ['Canadá','Qatar','Suiza','Bosnia'],
+  C: ['Brasil','Marruecos','Haití','Escocia'],
+  D: ['EE.UU.','Paraguay','Australia','Turquía'],
+  E: ['Alemania','Curazao','C. Marfil','Ecuador'],
+  F: ['Países Bajos','Japón','Suecia','Túnez'],
+  G: ['Bélgica','Egipto','Irán','Nueva Zelanda'],
+  H: ['España','Cabo Verde','Arabia Saudí','Uruguay'],
+  I: ['Francia','Senegal','Irak','Noruega'],
+  J: ['Argentina','Argelia','Austria','Jordania'],
+  K: ['Portugal','RD Congo','Uzbekistán','Colombia'],
+  L: ['Inglaterra','Croacia','Ghana','Panamá']
+};
+
+let activeFilter = 'todos';
+let activeSection = 'partidos';
+let results = {};
+
+// ===== LOAD SAVED RESULTS =====
+function loadResults(){
+  try {
+    const saved = localStorage.getItem('mundial2026_results');
+    if(saved) results = JSON.parse(saved);
+  } catch(e){}
+}
+function saveResults(){
+  try { localStorage.setItem('mundial2026_results', JSON.stringify(results)); } catch(e){}
+}
+
+// Apply loaded results to PARTIDOS
+function applyResults(){
+  PARTIDOS.forEach(p=>{
+    if(results[p.id]){
+      p.scoreL = results[p.id].l;
+      p.scoreV = results[p.id].v;
+    }
+  });
+}
+
+// ===== FETCH RESULTS =====
+async function fetchResults(){
+  const btn = document.getElementById('updateBtn');
+  const spinner = document.getElementById('spinner');
+  const txt = document.getElementById('updateBtnText');
+  btn.classList.add('loading');
+  spinner.style.display = 'inline-block';
+  txt.textContent = 'Buscando resultados...';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{
+          role: 'user',
+          content: `Busca los resultados más recientes del Mundial 2026 FIFA que ya se hayan jugado. Dame SOLO un JSON sin markdown, con este formato exacto:
+{"resultados":[{"id":1,"scoreL":2,"scoreV":1},{"id":43,"scoreL":3,"scoreV":0}]}
+donde "id" es el número de partido (del 1 al 104) y scoreL/scoreV son goles local/visitante. Solo incluye partidos ya jugados. Si no hay ninguno todavía, responde {"resultados":[]}`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    if(parsed.resultados && Array.isArray(parsed.resultados)){
+      parsed.resultados.forEach(r=>{
+        results[r.id] = { l: r.scoreL, v: r.scoreV };
+      });
+      saveResults();
+      applyResults();
+    }
+
+    const now = new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('lastUpdate').textContent = `Actualizado a las ${now}`;
+  } catch(e){
+    document.getElementById('lastUpdate').textContent = 'Error al actualizar';
+  }
+
+  btn.classList.remove('loading');
+  spinner.style.display = 'none';
+  txt.textContent = '↻ Actualizar resultados';
+  render();
+}
+
+// ===== STANDINGS =====
+function calcStandings(grupo){
+  const teams = GRUPOS[grupo];
+  const stats = {};
+  teams.forEach(t=>{ stats[t]={pts:0,pj:0,pg:0,pe:0,pp:0,gf:0,gc:0,dg:0,forma:[]}; });
+
+  const partidos = PARTIDOS.filter(p=>p.fase==='grupos'&&p.grupo===grupo&&p.scoreL!==null);
+  partidos.forEach(p=>{
+    const sL = p.scoreL, sV = p.scoreV;
+    if(!stats[p.local]||!stats[p.visitante]) return;
+    stats[p.local].pj++; stats[p.visitante].pj++;
+    stats[p.local].gf+=sL; stats[p.local].gc+=sV;
+    stats[p.visitante].gf+=sV; stats[p.visitante].gc+=sL;
+    stats[p.local].dg+=sL-sV; stats[p.visitante].dg+=sV-sL;
+    if(sL>sV){
+      stats[p.local].pts+=3; stats[p.local].pg++; stats[p.local].forma.push('W');
+      stats[p.visitante].pp++; stats[p.visitante].forma.push('L');
+    } else if(sL===sV){
+      stats[p.local].pts+=1; stats[p.local].pe++; stats[p.local].forma.push('D');
+      stats[p.visitante].pts+=1; stats[p.visitante].pe++; stats[p.visitante].forma.push('D');
+    } else {
+      stats[p.visitante].pts+=3; stats[p.visitante].pg++; stats[p.visitante].forma.push('W');
+      stats[p.local].pp++; stats[p.local].forma.push('L');
+    }
+  });
+
+  return teams.map(t=>({name:t,...stats[t]}))
+    .sort((a,b)=>b.pts-a.pts||b.dg-a.dg||b.gf-a.gf);
+}
+
+// ===== RENDER PARTIDOS =====
+function setFilter(f, el){
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function setSection(s){
+  activeSection = s;
+  document.getElementById('section-partidos').style.display = s==='partidos'?'':'none';
+  document.getElementById('section-grupos').style.display = s==='grupos'?'':'none';
+  document.querySelectorAll('.section-nav button').forEach((b,i)=>{
+    b.classList.toggle('active', (i===0&&s==='partidos')||(i===1&&s==='grupos'));
+  });
+  if(s==='grupos') renderGroups();
+}
+
+function render(){
+  const filtered = PARTIDOS.filter(p=>{
+    if(activeFilter==='esp') return p.esp;
+    if(activeFilter==='arg') return p.arg;
+    if(activeFilter==='grupos') return p.fase==='grupos';
+    if(activeFilter==='eliminatoria') return p.fase==='eliminatoria';
+    return true;
+  });
+
+  // group by fase → date
+  const byFase = {};
+  filtered.forEach(p=>{
+    const fk = p.fase==='grupos'?`Fase de Grupos — Grupo ${p.grupo}`:`Fase Eliminatoria — ${p.grupo}`;
+    if(!byFase[fk]) byFase[fk]={};
+    if(!byFase[fk][p.fecha]) byFase[fk][p.fecha]=[];
+    byFase[fk][p.fecha].push(p);
+  });
+
+  let html='';
+  if(!filtered.length){
+    html='<div class="empty-state">No hay partidos para este filtro</div>';
+  } else {
+    for(const fase in byFase){
+      const [cat,sub] = fase.split(' — ');
+      html+=`<div class="phase-header">${cat} <span>${sub||''}</span></div>`;
+      for(const fecha in byFase[fase]){
+        html+=`<div class="day-label">${fecha}</div>`;
+        byFase[fase][fecha].forEach(p=>{
+          const hasScore = p.scoreL!==null && p.scoreV!==null;
+          const scoreHTML = hasScore
+            ? `<div class="match-score">${p.scoreL} – ${p.scoreV}</div>`
+            : `<div class="match-score pending">${p.hora}</div>`;
+          const fl = flag(p.local), fv = flag(p.visitante);
+          html+=`<div class="match${p.esp?' esp':''}${p.arg?' arg':''}${hasScore?' finished':''}">
+            <div class="team-side">
+              <span class="team-flag">${fl}</span>
+              <span class="team-name">${p.local}</span>
+            </div>
+            <div class="match-center">
+              ${scoreHTML}
+              <span class="match-grupo">${p.grupo}</span>
+            </div>
+            <div class="team-side right">
+              <span class="team-name">${p.visitante}</span>
+              <span class="team-flag">${fv}</span>
+            </div>
+          </div>`;
+        });
+      }
+    }
+  }
+  document.getElementById('calendar').innerHTML = html;
+}
+
+function renderGroups(){
+  const keys = Object.keys(GRUPOS);
+  let html='';
+  keys.forEach(g=>{
+    const standing = calcStandings(g);
+    html+=`<div class="group-section">
+      <div class="group-title">GRUPO ${g}</div>
+      <table class="group-table">
+        <thead><tr>
+          <th class="left" style="width:180px">Selección</th>
+          <th>PJ</th><th>PG</th><th>PE</th><th>PP</th>
+          <th>GF</th><th>GC</th><th>DG</th><th>Pts</th><th>Forma</th>
+        </tr></thead>
+        <tbody>`;
+    standing.forEach((t,i)=>{
+      const rowClass = i<2?'qualified':i===2?'playoff':'';
+      const formaDots = t.forma.slice(-3).map(f=>`<span class="form-dot ${f}">${f}</span>`).join('');
+      html+=`<tr class="${rowClass}">
+        <td class="left"><div class="team-cell"><span style="font-size:18px">${flag(t.name)}</span>${t.name}</div></td>
+        <td>${t.pj}</td><td>${t.pg}</td><td>${t.pe}</td><td>${t.pp}</td>
+        <td>${t.gf}</td><td>${t.gc}</td>
+        <td style="color:${t.dg>0?'#3ecf8e':t.dg<0?'#e84040':'inherit'}">${t.dg>0?'+':''}${t.dg}</td>
+        <td class="pts-cell">${t.pts}</td>
+        <td><div class="form-cell">${formaDots}</div></td>
+      </tr>`;
+    });
+    html+=`</tbody></table></div>`;
+  });
+
+  html+=`<div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(62,207,142,0.3);border:1px solid #3ecf8e"></div> Clasificado directo (Top 2)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:rgba(232,201,109,0.2);border:1px solid #e8c96d"></div> Posible clasificado (3º mejor)</div>
+  </div>`;
+
+  document.getElementById('groupTables').innerHTML = html;
+}
+
+function downloadPage(){
+  const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mundial2026.html';
+  a.click();
+}
+
+// ===== INIT =====
+loadResults();
+applyResults();
+render();
+</script>
+</body>
+</html>
